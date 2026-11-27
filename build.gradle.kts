@@ -1,7 +1,11 @@
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import java.io.ByteArrayOutputStream
 import java.io.File
+import java.time.Instant
+import java.time.temporal.ChronoUnit
 import java.util.Properties
+import javax.inject.Inject
 
 plugins {
     alias(libs.plugins.kotlin.jvm)
@@ -12,7 +16,8 @@ plugins {
 
 // The same number for the same state as the iOS and the Android app: this one
 // has what the Android app 0.10.0 has, in a desktop's own ways.
-version = "0.10.0"
+// 0.10.1: the same, with what a desktop alone got wrong in 0.10.0 put right.
+version = "0.10.1"
 
 // A working copy may live in a folder something syncs (iCloud, Dropbox), and
 // a build writes thousands of files that have no business there. A line
@@ -126,11 +131,59 @@ kotlin.sourceSets["main"].kotlin.srcDir(shared.dir("kotlin"))
 sourceSets["main"].resources.srcDir(shared.dir("resources"))
 kotlin.sourceSets["main"].kotlin.srcDir(resourceIds)
 
+/**
+ * Which build this is, as the settings show it under the engine's mark:
+ * the commit (a plus after it for a tree with changes not committed) and
+ * when it was built -- `BuildStamp.txt`, as the Android app's build
+ * writes it. Written anew by every build.
+ */
+abstract class BuildStampTask : DefaultTask() {
+    @get:OutputDirectory
+    abstract val output: DirectoryProperty
+
+    @get:Internal
+    abstract val root: DirectoryProperty
+
+    @get:Inject
+    abstract val exec: ExecOperations
+
+    private fun git(vararg args: String): String {
+        val said = ByteArrayOutputStream()
+        val result = runCatching {
+            exec.exec {
+                commandLine(listOf("git", "-C", root.get().asFile.path) + args)
+                standardOutput = said
+                errorOutput = ByteArrayOutputStream()
+                isIgnoreExitValue = true
+            }
+        }.getOrNull()
+        return if (result?.exitValue == 0) said.toString().trim() else ""
+    }
+
+    @TaskAction
+    fun write() {
+        var commit = git("rev-parse", "--short", "HEAD")
+        if (commit.isNotEmpty() && git("status", "--porcelain").isNotEmpty()) commit += "+"
+        val built = Instant.now().truncatedTo(ChronoUnit.SECONDS)
+        output.get().asFile.apply { mkdirs() }.resolve("BuildStamp.txt").writeText("$commit\n$built\n")
+    }
+}
+
+val buildStamp = tasks.register<BuildStampTask>("buildStamp") {
+    root.set(layout.projectDirectory)
+    output.set(layout.buildDirectory.dir("generated/buildStamp"))
+    outputs.upToDateWhen { false }
+}
+
+sourceSets["main"].resources.srcDir(buildStamp)
+
 // The answers the Android app's pictures of its screens are drawn from: the desktop's are drawn from them too.
 sourceSets["test"].resources.srcDir(shared.dir("test-resources"))
 
 tasks.test {
     systemProperty("blogsh.screens", layout.buildDirectory.dir("screens").get().asFile.path)
+    // -Pblogsh.icons.write=true: IconTest writes packaging/'s icons anew from AppIcon.
+    systemProperty("blogsh.icons.write", providers.gradleProperty("blogsh.icons.write").getOrElse("false"))
 }
 
 // The words, the marks and the faces are the Android app's files, carried in
@@ -190,6 +243,8 @@ tasks.register("printRuntimeModules") {
 compose.desktop {
     application {
         mainClass = "app.blogsh.desktop.MainKt"
+        // The window's class is the app's own name (Main.kt: claimTheName), which Java lets it set only so.
+        jvmArgs += listOf("--add-opens=java.desktop/sun.awt.X11=ALL-UNNAMED")
         nativeDistributions {
             // A Mac runs the iOS app as it is: Windows, and Linux beside it.
             targetFormats(TargetFormat.Msi, TargetFormat.Deb)
@@ -201,8 +256,10 @@ compose.desktop {
             linux {
                 // Where a desktop's menu files the app: among the office programs, as on Windows.
                 menuGroup = "Office"
+                iconFile.set(layout.projectDirectory.file("packaging/blogsh.png"))
             }
             windows {
+                iconFile.set(layout.projectDirectory.file("packaging/blogsh.ico"))
                 menuGroup = "blog.sh"
                 // One for the app's whole life: by it Windows knows a newer installer replaces the older one.
                 upgradeUuid = "6AB4610D-BAA0-4DA4-AF37-E7C1873C672E"

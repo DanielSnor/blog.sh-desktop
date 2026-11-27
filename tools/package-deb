@@ -1,0 +1,30 @@
+#!/bin/sh
+# tools/package-deb <linux-x64|linux-arm64> <jpackage> <directory>
+#
+# The .deb for one Linux, made on Linux by that target's own jpackage
+# (for x86_64 on an arm64 machine: the x86_64 JDK's, under emulation).
+# The desktop's menu entry is packaging/linux/blogsh.desktop -- the app
+# named ./blog.sh, its icon, and the window's class it is matched by --
+# which Gradle's packageDeb cannot be told; the rest is as packageDeb
+# makes it. Run from anywhere; the build is the one beside this file,
+# its output in build/ (no build.root in local.properties).
+set -eu
+target=$1 jpackage=$2 out=$3
+here=$(cd "$(dirname "$0")/.." && pwd)
+cd "$here"
+G="./gradlew -Pkotlin.compiler.execution.strategy=in-process --console=plain -q"
+version=$($G properties | sed -n 's/^version: //p')
+modules=$($G printRuntimeModules | tail -1)
+$G appJars -Pblogsh.target="$target"
+jars=$(mktemp -d)
+cp -r build/app-jars/. "$jars/"
+mkdir -p "$out"
+"$jpackage" --type deb --input "$jars" \
+  --main-jar "blogsh-desktop-$version.jar" --main-class app.blogsh.desktop.MainKt \
+  --name blogsh --app-version "$version" --vendor "Daniel Šnor" --description "./blog.sh --anywhere" \
+  --icon packaging/blogsh.png --resource-dir packaging/linux \
+  --java-options "--add-opens=java.desktop/sun.awt.X11=ALL-UNNAMED" \
+  --linux-package-name blogsh --linux-menu-group Office --linux-shortcut --add-modules "$modules" \
+  --linux-package-deps "libasound2, libc6, libfontconfig1, libfreetype6, libgl1, libx11-6, libxext6, libxi6, libxrender1, libxtst6, zlib1g" \
+  --dest "$out"
+rm -rf "$jars"

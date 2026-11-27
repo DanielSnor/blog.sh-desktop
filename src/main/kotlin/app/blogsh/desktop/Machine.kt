@@ -1,5 +1,6 @@
 package app.blogsh.desktop
 
+import app.blogsh.android.ResourceNames
 import app.blogsh.android.model.AppLanguage
 import app.blogsh.android.model.BuildStamp
 import app.blogsh.android.model.Device
@@ -60,7 +61,8 @@ object Machine {
         Device.stamp = {
             runCatching { BuildStamp.of(Machine::class.java.getResourceAsStream("/BuildStamp.txt")!!.use { it.readBytes().toString(Charsets.UTF_8) }) }
                 .getOrDefault(BuildStamp(null, null))
-                .copy(version = Machine::class.java.`package`?.implementationVersion)
+                // The version is the build's own number, said in the code: a jar's manifest carries none.
+                .copy(version = ResourceNames.VERSION)
         }
         // A newer version is one of this app's own releases, not the Android app's.
         Device.releases = RELEASES

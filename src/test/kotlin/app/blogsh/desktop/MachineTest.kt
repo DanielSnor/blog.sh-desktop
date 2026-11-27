@@ -105,6 +105,21 @@ class MachineTest {
         assertEquals("https://api.github.com/repos/DanielSnor/blog.sh-desktop/releases/latest", app.blogsh.android.model.Device.releases)
     }
 
+    /**
+     * The settings say which build this is under the engine's mark: its
+     * version, when it was built and from which commit. 0.10.0 said none
+     * of it -- it looked for the version in the jar's manifest, which has
+     * none, and for a stamp the build never wrote.
+     */
+    @Test
+    fun theSettingsSayTheVersionAndTheBuild() {
+        Machine.install()
+        val stamp = app.blogsh.android.model.Device.stamp()
+        assertEquals(app.blogsh.android.ResourceNames.VERSION, stamp.version)
+        assertTrue("no time of the build", stamp.built != null)
+        assertTrue("no commit", !stamp.commit.isNullOrEmpty())
+    }
+
     /** A card's picture is made small, its sides kept in proportion; what is no picture gives none. */
     @Test
     fun aPictureIsMadeSmallForItsCard() {
