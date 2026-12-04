@@ -59,6 +59,9 @@ dependencies {
     implementation(skia)
     // What the model (shared/) is built on, as the Android app builds it.
     implementation(libs.kotlinx.coroutines.core)
+    // The main thread the model says things on (Dispatchers.Main): on Android the
+    // system's, on a desktop Swing's -- at core's own version, as they must match.
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-swing:${libs.versions.coroutines.get()}")
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.sshj)
     implementation(libs.bouncycastle)
