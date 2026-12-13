@@ -25,7 +25,9 @@ on the server. Asking the server's translator for a translation needs
 
 **Where it stands:** 0.10. The number is the Android and the iOS app's:
 the three apps do the same, and when one catches up with the others it
-takes their number -- so after 0.1.0 came 0.10.0. Everything on the
+takes their number -- so after 0.1.0 came 0.10.0. 0.10.1 puts right
+what a desktop alone got wrong in it: pairing with a code, the app's
+icon and name, and its version in the settings. Everything on the
 screens works as it does on an Android tablet, where the Android app has
 been in use for weeks; what is new is the desktop around them -- the
 window, the keys, the files, the installers. That is what is to be
@@ -41,17 +43,17 @@ elementary, …). Take the one for your machine -- `dpkg
 
 | `dpkg --print-architecture` | package |
 |---|---|
-| `amd64` | `blogsh_0.10.0_amd64.deb` |
-| `arm64` | `blogsh_0.10.0_arm64.deb` |
+| `amd64` | `blogsh_0.10.1_amd64.deb` |
+| `arm64` | `blogsh_0.10.1_arm64.deb` |
 
 ```
-sudo apt install ./blogsh_0.10.0_amd64.deb
+sudo apt install ./blogsh_0.10.1_amd64.deb
 ```
 
 The `./` matters: without it apt looks for a package of that name in its
 repositories. The app goes to `/opt/blogsh`, carrying the Java it runs
 on -- nothing else is installed, and no Java of the system's is used. It
-is in the menu of applications as **blogsh**, among the office
+is in the menu of applications as **./blog.sh**, among the office
 programs; from a terminal it is
 
 ```
@@ -63,13 +65,14 @@ it has to say is printed there.
 
 On a system without a desktop's menu (a server, a minimal install) the
 installation stops at *No writable system menu directory found*. The
-app itself is in place; `sudo mkdir -p /etc/xdg/menus && sudo dpkg
---configure blogsh` finishes it.
+app itself is in place; `sudo mkdir -p /etc/xdg/menus
+/usr/share/desktop-directories && sudo dpkg --configure blogsh` finishes
+it.
 
 ### Windows
 
-A zip, for now -- no installer yet: `blogsh-0.10.0-windows-x64.zip` for
-an ordinary PC, `blogsh-0.10.0-windows-arm64.zip` for a Windows on ARM
+A zip, for now -- no installer yet: `blogsh-0.10.1-windows-x64.zip` for
+an ordinary PC, `blogsh-0.10.1-windows-arm64.zip` for a Windows on ARM
 (Surface Pro X and later, Snapdragon laptops; *Settings → System →
 About* says *ARM-based processor*).
 
@@ -208,6 +211,8 @@ or to whoever gave you the package. What helps:
 - the system: the distribution and its version, or the Windows edition;
   x86_64 or arm64; on Linux the desktop (GNOME, KDE, …) and whether it
   runs on Wayland or X11 (`echo $XDG_SESSION_TYPE`);
+- the app's version, and the date and the commit under it (at the foot
+  of the settings, behind the gear);
 - the engine's version on the server (the line under the blog's name in
   the menu);
 - what you did, what happened, and what you expected instead;
@@ -235,8 +240,11 @@ Java 17 or later (21 recommended); `JAVA_HOME` names it.
 - `./gradlew run` -- the app
 - `./gradlew test` -- its tests, and every screen drawn as a picture into
   the build (`screens/`)
-- `./gradlew packageMsi` on Windows, `./gradlew packageDeb` on Linux --
-  the installer for the system it is built on
+- `tools/package-deb <linux-x64|linux-arm64> <jpackage> <directory>` on
+  Linux -- the `.deb`, made by that target's own `jpackage`, with the
+  menu entry from `packaging/linux`
+- `./gradlew packageMsi` on Windows -- an installer; not tried yet, the
+  zips are what is given out
 
 An installer is made by the Java of the system it is for, on it. For
 another system, `-Pblogsh.target=linux-x64` (or `linux-arm64`,
