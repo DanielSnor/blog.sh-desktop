@@ -23,11 +23,14 @@ Requires [blog.sh](https://github.com/DanielSnor/blog.sh) 1.10 or later
 on the server. Asking the server's translator for a translation needs
 1.12; with an older engine the app does not offer it.
 
-**Where it stands:** 0.10. The number is the Android and the iOS app's:
+**Where it stands:** 0.11. The number is the Android and the iOS app's:
 the three apps do the same, and when one catches up with the others it
 takes their number -- so after 0.1.0 came 0.10.0. 0.10.1 puts right
 what a desktop alone got wrong in it: pairing with a code, the app's
-icon and name, and its version in the settings. Everything on the
+icon and name, and its version in the settings. 0.11.0 is what the
+Android app 0.11.0 is: a new post can be put into a series where it is
+written, the slug of a draft just written can be copied, and the number
+of the build stands after the version. Everything on the
 screens works as it does on an Android tablet, where the Android app has
 been in use for weeks; what is new is the desktop around them -- the
 window, the keys, the files, the installers. That is what is to be
@@ -43,11 +46,11 @@ elementary, …). Take the one for your machine -- `dpkg
 
 | `dpkg --print-architecture` | package |
 |---|---|
-| `amd64` | `blogsh_0.10.1_amd64.deb` |
-| `arm64` | `blogsh_0.10.1_arm64.deb` |
+| `amd64` | `blogsh_0.11.0_amd64.deb` |
+| `arm64` | `blogsh_0.11.0_arm64.deb` |
 
 ```
-sudo apt install ./blogsh_0.10.1_amd64.deb
+sudo apt install ./blogsh_0.11.0_amd64.deb
 ```
 
 The `./` matters: without it apt looks for a package of that name in its
@@ -71,8 +74,8 @@ it.
 
 ### Windows
 
-A zip, for now -- no installer yet: `blogsh-0.10.1-windows-x64.zip` for
-an ordinary PC, `blogsh-0.10.1-windows-arm64.zip` for a Windows on ARM
+A zip, for now -- no installer yet: `blogsh-0.11.0-windows-x64.zip` for
+an ordinary PC, `blogsh-0.11.0-windows-arm64.zip` for a Windows on ARM
 (Surface Pro X and later, Snapdragon laptops; *Settings → System →
 About* says *ARM-based processor*).
 
@@ -211,7 +214,7 @@ or to whoever gave you the package. What helps:
 - the system: the distribution and its version, or the Windows edition;
   x86_64 or arm64; on Linux the desktop (GNOME, KDE, …) and whether it
   runs on Wayland or X11 (`echo $XDG_SESSION_TYPE`);
-- the app's version, and the date and the commit under it (at the foot
+- the app's version with the build's number, and the date and the commit under it (at the foot
   of the settings, behind the gear);
 - the engine's version on the server (the line under the blog's name in
   the menu);

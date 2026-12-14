@@ -59,10 +59,11 @@ object Machine {
         Device.language = { language ?: Locale.getDefault() }
         Device.thumbnail = { shrink(it, 480, 75) }
         Device.stamp = {
-            runCatching { BuildStamp.of(Machine::class.java.getResourceAsStream("/BuildStamp.txt")!!.use { it.readBytes().toString(Charsets.UTF_8) }) }
-                .getOrDefault(BuildStamp(null, null))
-                // The version is the build's own number, said in the code: a jar's manifest carries none.
-                .copy(version = ResourceNames.VERSION)
+            val written = runCatching { Machine::class.java.getResourceAsStream("/BuildStamp.txt")!!.use { it.readBytes().toString(Charsets.UTF_8) } }
+                .getOrDefault("")
+            // The version is the build's own number, said in the code: a jar's manifest carries none.
+            // The build's number is the line under the two the Android app reads.
+            BuildStamp.of(written).copy(version = ResourceNames.VERSION, number = written.lines().getOrNull(2)?.trim()?.toIntOrNull())
         }
         // A newer version is one of this app's own releases, not the Android app's.
         Device.releases = RELEASES

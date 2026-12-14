@@ -17,7 +17,8 @@ plugins {
 // The same number for the same state as the iOS and the Android app: this one
 // has what the Android app 0.10.0 has, in a desktop's own ways.
 // 0.10.1: the same, with what a desktop alone got wrong in 0.10.0 put right.
-version = "0.10.1"
+// 0.11.0: what the Android app 0.11.0 has.
+version = "0.11.0"
 
 // A working copy may live in a folder something syncs (iCloud, Dropbox), and
 // a build writes thousands of files that have no business there. A line
@@ -136,9 +137,10 @@ kotlin.sourceSets["main"].kotlin.srcDir(resourceIds)
 
 /**
  * Which build this is, as the settings show it under the engine's mark:
- * the commit (a plus after it for a tree with changes not committed) and
- * when it was built -- `BuildStamp.txt`, as the Android app's build
- * writes it. Written anew by every build.
+ * the commit (a plus after it for a tree with changes not committed),
+ * when it was built and the build's number -- how many commits the app is
+ * made of, as the iOS app counts it. `BuildStamp.txt`: the Android app's
+ * two lines and the number under them. Written anew by every build.
  */
 abstract class BuildStampTask : DefaultTask() {
     @get:OutputDirectory
@@ -168,7 +170,8 @@ abstract class BuildStampTask : DefaultTask() {
         var commit = git("rev-parse", "--short", "HEAD")
         if (commit.isNotEmpty() && git("status", "--porcelain").isNotEmpty()) commit += "+"
         val built = Instant.now().truncatedTo(ChronoUnit.SECONDS)
-        output.get().asFile.apply { mkdirs() }.resolve("BuildStamp.txt").writeText("$commit\n$built\n")
+        val number = git("rev-list", "--count", "HEAD")
+        output.get().asFile.apply { mkdirs() }.resolve("BuildStamp.txt").writeText("$commit\n$built\n$number\n")
     }
 }
 

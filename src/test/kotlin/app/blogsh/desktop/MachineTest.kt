@@ -118,6 +118,7 @@ class MachineTest {
         assertEquals(app.blogsh.android.ResourceNames.VERSION, stamp.version)
         assertTrue("no time of the build", stamp.built != null)
         assertTrue("no commit", !stamp.commit.isNullOrEmpty())
+        assertTrue("no number of the build", (stamp.number ?: 0) > 0)
     }
 
     /** A card's picture is made small, its sides kept in proportion; what is no picture gives none. */
