@@ -18,7 +18,8 @@ plugins {
 // has what the Android app 0.10.0 has, in a desktop's own ways.
 // 0.10.1: the same, with what a desktop alone got wrong in 0.10.0 put right.
 // 0.11.0: what the Android app 0.11.0 has.
-version = "0.11.0"
+// 0.12.0: what the Android app 0.12.0 has, but taking a text shared from another app.
+version = "0.12.0"
 
 // A working copy may live in a folder something syncs (iCloud, Dropbox), and
 // a build writes thousands of files that have no business there. A line
